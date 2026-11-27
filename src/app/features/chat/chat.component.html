@@ -1,0 +1,23 @@
+<div>
+    <textarea [ngModel]="message()" (ngModelChange)="message.set($event)" placeholder="Ask something..."></textarea>
+
+    <button (click)="sendMessage()" [disabled]="chatService.isStreaming()">
+        Send
+    </button>
+
+    <button (click)="chatService.stopStreaming()" [disabled]="!chatService.isStreaming()">
+        Stop
+    </button>
+
+    <div class="chat-response">
+        {{ chatService.response() }}
+    </div>
+
+    @if (chatService.isStreaming()) {
+    <p>Generating response...</p>
+    }
+
+    @if (chatService.error(); as error) {
+    <p class="error">{{ error }}</p>
+    }
+</div>
