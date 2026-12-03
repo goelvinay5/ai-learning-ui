@@ -1,14 +1,21 @@
 <div>
-    <textarea [ngModel]="message()" (ngModelChange)="message.set($event)" placeholder="Ask something..."></textarea>
+    <textarea [ngModel]="message()" (ngModelChange)="message.set($event)" placeholder="Ask something...">
+    </textarea>
 
-    <button (click)="sendMessage()" [disabled]="chatService.isStreaming()">
+    <button (click)="sendMessage()" [disabled]="chatService.isStreaming() || isRequestingApproval()">
         Send
+    </button>
+
+    <button (click)="requestHumanApproval()"
+        [disabled]="!message().trim() || chatService.isStreaming() || isRequestingApproval()">
+        Request Approval
     </button>
 
     <button (click)="chatService.stopStreaming()" [disabled]="!chatService.isStreaming()">
         Stop
     </button>
 
+    <!-- Normal streaming response -->
     <div class="chat-response">
         {{ chatService.response() }}
     </div>
@@ -19,5 +26,79 @@
 
     @if (chatService.error(); as error) {
     <p class="error">{{ error }}</p>
+    }
+
+    <!-- Human approval response -->
+    @if (isRequestingApproval()) {
+    <p>Processing approval request...</p>
+    }
+
+
+    @if (approvalResponse(); as approval) {
+    <div class="approval-card">
+        <h3>AI Response</h3>
+
+        <p>{{ approval.message }}</p>
+
+        @if (approval.requiresApproval && approval.approvalId) {
+        <div class="approval-details">
+            <h4>Approval Required</h4>
+
+            <p>
+                <strong>Approval ID:</strong>
+                {{ approval.approvalId }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                <span class="status">{{ approval.status }}</span>
+            </p>
+
+            @if (approval.status === 'Pending') {
+            <div class="approval-actions">
+                <button (click)="approveRequest()" [disabled]="isUpdatingApproval()">
+                    Approve
+                </button>
+
+                <button (click)="rejectRequest()" [disabled]="isUpdatingApproval()">
+                    Reject
+                </button>
+            </div>
+            }
+
+            @if (approval.status === 'Approved') {
+            <div class="approval-actions">
+                <button (click)="executeRequest()" [disabled]="isExecutingApproval()">
+                    Execute Inventory Update
+                </button>
+            </div>
+            }
+
+            @if (isExecutingApproval()) {
+            <p>Executing inventory update...</p>
+            }
+
+            @if (executionResponse(); as result) {
+            @if (result.status === 'Executed') {
+            <p class="success">
+                Inventory updated successfully!
+            </p>
+            }
+
+            @if (result.status === 'ExecutionFailed') {
+            <div class="error">
+                <strong>Inventory update failed.</strong>
+                <p>{{ result.failureReason }}</p>
+            </div>
+            }
+            }
+
+            @if (executionError(); as error) {
+            <p class="error">{{ error }}</p>
+            }
+
+        </div>
+        }
+    </div>
     }
 </div>

@@ -1,12 +1,17 @@
-
 import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { HumanApprovalChatResponse } from '../models/human-approval-chat-response';
+import { ApprovalRequestResponse } from '../models/approval-request-response';
 
 @Injectable({
     providedIn: 'root'
 })
 export class ChatStreamingService {
-
+    constructor(private readonly http: HttpClient) { }
     private readonly apiUrl = 'https://localhost:7165/api/chat/stream';
+    private readonly humanApprovalApiUrl = 'https://localhost:7165/api/chat/human-approval';
+    private readonly approvalApiUrl = 'https://localhost:7165/api/approval';
 
     readonly response = signal('');
     readonly isStreaming = signal(false);
@@ -113,4 +118,41 @@ export class ChatStreamingService {
     stopStreaming(): void {
         this.abortController?.abort();
     }
+
+    async sendHumanApprovalMessage(message: string): Promise<HumanApprovalChatResponse> {
+        return await firstValueFrom(
+            this.http.post<HumanApprovalChatResponse>(
+                this.humanApprovalApiUrl,
+                { message }
+            )
+        );
+    }
+
+    async approveRequest(approvalId: string): Promise<void> {
+        await firstValueFrom(
+            this.http.post<void>(
+                `${this.approvalApiUrl}/${approvalId}/approve`,
+                null
+            )
+        );
+    }
+
+    async rejectRequest(approvalId: string): Promise<void> {
+        await firstValueFrom(
+            this.http.post<void>(
+                `${this.approvalApiUrl}/${approvalId}/reject`,
+                null
+            )
+        );
+    }
+
+    async executeRequest(approvalId: string): Promise<ApprovalRequestResponse> {
+        return await firstValueFrom(
+            this.http.post<ApprovalRequestResponse>(
+                `${this.approvalApiUrl}/${approvalId}/execute`,
+                null
+            )
+        );
+    }
+
 }

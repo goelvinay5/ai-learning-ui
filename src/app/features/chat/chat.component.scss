@@ -1,0 +1,72 @@
+:host {
+    display: block;
+    padding: 16px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 10px;
+    margin-bottom: 12px;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+button {
+    padding: 8px 16px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.chat-response {
+    margin-top: 16px;
+    white-space: pre-wrap;
+}
+
+.approval-card {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+}
+
+.approval-card h3,
+.approval-details h4 {
+    margin-top: 0;
+}
+
+.approval-details {
+    margin-top: 16px;
+    padding: 12px;
+    background: #f5f7fa;
+    border-radius: 6px;
+}
+
+.approval-details p {
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+.approval-actions {
+    margin-top: 16px;
+}
+
+.status {
+    font-weight: 600;
+}
+
+.error {
+    color: #dc2626;
+    margin-top: 12px;
+}
+
+.success {
+    color: #16a34a;
+    margin-top: 12px;
+}
